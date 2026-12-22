@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DSA Visualizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #a78bfa;
+      letter-spacing: 1px;
+    }
+
+    header .subtitle {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .tab-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 1rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 8px 22px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab:hover { border-color: #a78bfa; color: #a78bfa; }
+
+    .tab.active {
+      background: #a78bfa;
+      border-color: #a78bfa;
+      color: #0f1117;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .controls input {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .controls input:focus { border-color: #a78bfa; }
+
+    .controls button {
+      padding: 8px 16px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #a78bfa;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .controls button:hover {
+      background: #a78bfa;
+      color: #0f1117;
+      border-color: #a78bfa;
+    }
+
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .mode-btn {
+      padding: 6px 18px;
+      background: transparent;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: #06b6d4;
+      border-color: #06b6d4;
+      color: #0f1117;
+      font-weight: 600;
+    }
+
+    .log {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-bottom: 1rem;
+      min-height: 36px;
+    }
+
+    .log.success { color: #34d399; border-color: #34d399; }
+    .log.error   { color: #f87171; border-color: #f87171; }
+
+    .canvas-area {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      min-height: 200px;
+      padding: 1.5rem;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #graph-canvas {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      width: 100%;
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>DSA Visualizer</h1>
+    <p class="subtitle">Learn and explore data structures interactively</p>
+  </header>
+
+  <nav class="tab-bar">
+    <button class="tab active" onclick="switchTab('ll', this)">Linked List</button>
+    <button class="tab" onclick="switchTab('sq', this)">Stack &amp; Queue</button>
+    <button class="tab" onclick="switchTab('graph', this)">Graph &amp; Tree</button>
+  </nav>
+
+  <main>
+
+    <!-- LINKED LIST -->
+    <section id="tab-ll" class="tab-content active">
+      <div class="controls">
+        <input type="text" id="ll-input" placeholder="Enter a value..." />
+        <button onclick="llInsert()">Insert</button>
+        <button onclick="llDelete()">Delete Head</button>
+        <button onclick="llClear()">Clear</button>
+      </div>
+      <div class="log" id="ll-log">Operations will appear here...</div>
+      <div class="canvas-area" id="ll-canvas"></div>
+    </section>
+
+    <!-- STACK & QUEUE -->
+    <section id="tab-sq" class="tab-content">
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('stack', this)">Stack</button>
+        <button class="mode-btn" onclick="setMode('queue', this)">Queue</button>
+      </div>
+      <div class="controls">
+        <input type="text" id="sq-input" placeholder="Enter a value..." />
+        <button id="sq-action-btn" onclick="sqPush()">Push</button>
+        <button id="sq-remove-btn" onclick="sqPop()">Pop</button>
+        <button onclick="sqClear()">Clear</button>
+      </div>
+      <div class="log" id="sq-log">Operations will appear here...</div>
+      <div class="canvas-area" id="sq-canvas"></div>
+    </section>
+
+    <!-- GRAPH & TREE -->
+    <section id="tab-graph" class="tab-content">
+      <div class="controls">
+        <input type="text" id="graph-node-input" placeholder="Node name..." />
+        <button onclick="addNode()">Add Node</button>
+        <input type="text" id="graph-edge-from" placeholder="From..." />
+        <input type="text" id="graph-edge-to" placeholder="To..." />
+        <button onclick="addEdge()">Add Edge</button>
+        <button onclick="graphClear()">Clear</button>
+      </div>
+      <div class="controls" style="margin-top:-4px;">
+        <button onclick="animateBFS()">&#9654; Animate BFS</button>
+        <button onclick="animateDFS()">&#9654; Animate DFS</button>
+      </div>
+      <div class="log" id="graph-log">Operations will appear here...</div>
+      <canvas id="graph-canvas" width="800" height="420"></canvas>
+    </section>
+
+  </main>
+
+  <script>
+
+    // ── TAB SWITCHING ────────────────────────────────────────────
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // ── LINKED LIST ──────────────────────────────────────────────
+    class LLNode {
+      constructor(value) { this.value = value; this.next = null; }
+    }
+
+    class LinkedList {
+      constructor() { this.head = null; this.size = 0; }
+
+      insert(value) {
+        const node = new LLNode(value);
+        if (!this.head) {
+          this.head = node;
+        } else {
+          let cur = this.head;
+          while (cur.next) cur = cur.next;
+          cur.next = node;
+        }
+        this.size++;
+        return `Inserted "${value}" at position ${this.size}`;
+      }
+
+      deleteHead() {
+        if (!this.head) return null;
+        const removed = this.head.value;
+        this.head = this.head.next;
+        this.size--;
+        return `Deleted head node "${removed}"`;
+      }
+
+      clear() { this.head = null; this.size = 0; return 'List cleared'; }
+
+      toArray() {
+        const arr = [];
+        let cur = this.head;
+        while (cur) { arr.push(cur.value); cur = cur.next; }
+        return arr;
+      }
+    }
+
+    const ll = new LinkedList();
+
+    function llInsert() {
+      const input = document.getElementById('ll-input');
+      const log   = document.getElementById('ll-log');
+      const val   = input.value.trim();
+      if (!val) { log.textContent = 'Please enter a value!'; log.className = 'log error'; return; }
+      log.textContent = ll.insert(val);
+      log.className = 'log success';
+      input.value = '';
+      renderLL();
+    }
+
+    function llDelete() {
+      const log = document.getElementById('ll-log');
+      if (!ll.head) { log.textContent = 'List is already empty!'; log.className = 'log error'; return; }
+      log.textContent = ll.deleteHead();
+      log.className = 'log success';
+      renderLL();
+    }
+
+    function llClear() {
+      const log = document.getElementById('ll-log');
+      log.textContent = ll.clear();
+      log.className = 'log';
+      renderLL();
+    }
+
+    function renderLL() {
+      const canvas = document.getElementById('ll-canvas');
+      canvas.innerHTML = '';
+      const nodes = ll.toArray();
+
+      if (nodes.length === 0) {
+        canvas.innerHTML = '<span style="color:#475569;font-size:0.9rem;">List is empty. Insert a value to begin.</span>';
+        return;
+      }
+
+      nodes.forEach((val, i) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:flex;flex-direction:column;align-items:center;margin-right:4px;animation:popIn 0.25s ease;';
+
+        const rect = document.createElement('div');
+        rect.style.cssText = 'background:#312e81;border:2px solid #a78bfa;border-radius:8px;padding:10px 18px;font-size:1rem;font-weight:600;color:#ddd6fe;min-width:52px;text-align:center;';
+        rect.textContent = val;
+
+        const idx = document.createElement('div');
+        idx.style.cssText = 'font-size:0.72rem;color:#475569;margin-top:4px;';
+        idx.textContent = `[${i}]`;
+
+        box.appendChild(rect);
+        box.appendChild(idx);
+        canvas.appendChild(box);
+
+        if (i < nodes.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.style.cssText = 'color:#475569;font-size:1.4rem;align-self:center;margin:0 4px 18px 4px;';
+          arrow.textContent = '→';
+          canvas.appendChild(arrow);
+        }
+      });
+
+      const fa = document.createElement('span');
+      fa.style.cssText = 'color:#475569;font-size:1.4rem;align-self:center;margin:0 4px 18px 4px;';
+      fa.textContent = '→';
+      canvas.appendChild(fa);
+
+      const nullEl = document.createElement('span');
+      nullEl.style.cssText = 'color:#475569;font-size:0.85rem;font-weight:600;align-self:center;margin-bottom:18px;';
+      nullEl.textContent = 'NULL';
+      canvas.appendChild(nullEl);
+    }
+
+    // ── STACK & QUEUE ────────────────────────────────────────────
+    let sqMode  = 'stack';
+    let sqItems = [];
+
+    function setMode(mode, btn) {
+      sqMode  = mode;
+      sqItems = [];
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('sq-action-btn').textContent = mode === 'stack' ? 'Push'    : 'Enqueue';
+      document.getElementById('sq-remove-btn').textContent = mode === 'stack' ? 'Pop'     : 'Dequeue';
+      const log = document.getElementById('sq-log');
+      log.textContent = mode === 'stack' ? 'Stack mode — LIFO (last in, first out).' : 'Queue mode — FIFO (first in, first out).';
+      log.className = 'log';
+      renderSQ();
+    }
+
+    function sqPush() {
+      const input = document.getElementById('sq-input');
+      const log   = document.getElementById('sq-log');
+      const val   = input.value.trim();
+      if (!val) { log.textContent = 'Please enter a value!'; log.className = 'log error'; return; }
+      sqItems.push(val);
+      log.textContent = sqMode === 'stack' ? `Pushed "${val}". Size: ${sqItems.length}` : `Enqueued "${val}". Size: ${sqItems.length}`;
+      log.className = 'log success';
+      input.value = '';
+      renderSQ();
+    }
+
+    function sqPop() {
+      const log = document.getElementById('sq-log');
+      if (sqItems.length === 0) { log.textContent = 'Already empty!'; log.className = 'log error'; return; }
+      const removed = sqMode === 'stack' ? sqItems.pop() : sqItems.shift();
+      log.textContent = sqMode === 'stack' ? `Popped "${removed}". Size: ${sqItems.length}` : `Dequeued "${removed}". Size: ${sqItems.length}`;
+      log.className = 'log success';
+      renderSQ();
+    }
+
+    function sqClear() {
+      sqItems = [];
+      const log = document.getElementById('sq-log');
+      log.textContent = `${sqMode === 'stack' ? 'Stack' : 'Queue'} cleared.`;
+      log.className = 'log';
+      renderSQ();
+    }
+
+    function renderSQ() {
+      const canvas = document.getElementById('sq-canvas');
+      canvas.innerHTML = '';
+
+      if (sqItems.length === 0) {
+        canvas.innerHTML = `<span style="color:#475569;font-size:0.9rem;">${sqMode === 'stack' ? 'Stack' : 'Queue'} is empty. Push a value to begin.</span>`;
+        return;
+      }
+
+      if (sqMode === 'stack') {
+        canvas.style.flexDirection = 'column';
+        canvas.style.alignItems    = 'center';
+
+        const topLbl = document.createElement('div');
+        topLbl.style.cssText = 'font-size:0.72rem;color:#06b6d4;margin-bottom:6px;letter-spacing:1px;';
+        topLbl.textContent = '▲  TOP';
+        canvas.appendChild(topLbl);
+
+        [...sqItems].reverse().forEach((val, i) => {
+          const node = document.createElement('div');
+          node.style.cssText = `background:${i === 0 ? '#1e1b4b' : '#164e63'};border:2px solid ${i === 0 ? '#a78bfa' : '#06b6d4'};border-radius:8px;padding:10px 40px;font-size:1rem;font-weight:600;color:${i === 0 ? '#ddd6fe' : '#cffafe'};text-align:center;margin-bottom:6px;width:180px;animation:popIn 0.25s ease;`;
+          node.textContent = val;
+          canvas.appendChild(node);
+        });
+
+        const botLbl = document.createElement('div');
+        botLbl.style.cssText = 'font-size:0.72rem;color:#475569;margin-top:4px;letter-spacing:1px;';
+        botLbl.textContent = '▼  BOTTOM';
+        canvas.appendChild(botLbl);
+
+      } else {
+        canvas.style.flexDirection = 'row';
+        canvas.style.alignItems    = 'center';
+
+        const frontLbl = document.createElement('span');
+        frontLbl.style.cssText = 'font-size:0.72rem;color:#06b6d4;letter-spacing:1px;margin-right:8px;';
+        frontLbl.textContent = 'FRONT ▶';
+        canvas.appendChild(frontLbl);
+
+        sqItems.forEach((val, i) => {
+          const node = document.createElement('div');
+          node.style.cssText = `background:${i === 0 ? '#1e1b4b' : '#164e63'};border:2px solid ${i === 0 ? '#a78bfa' : '#06b6d4'};border-radius:8px;padding:10px 20px;font-size:1rem;font-weight:600;color:${i === 0 ? '#ddd6fe' : '#cffafe'};text-align:center;animation:popIn 0.25s ease;`;
+          node.textContent = val;
+          canvas.appendChild(node);
+
+          if (i < sqItems.length - 1) {
+            const arrow = document.createElement('span');
+            arrow.style.cssText = 'color:#475569;font-size:1.2rem;margin:0 6px;';
+            arrow.textContent = '→';
+            canvas.appendChild(arrow);
+          }
+        });
+
+        const rearLbl = document.createElement('span');
+        rearLbl.style.cssText = 'font-size:0.72rem;color:#475569;letter-spacing:1px;margin-left:8px;';
+        rearLbl.textContent = '▶ REAR';
+        canvas.appendChild(rearLbl);
+      }
+    }
+
+    // ── GRAPH ────────────────────────────────────────────────────
+    const gNodes = new Map();
+    const gEdges = [];
+    let animTimer = null;
+
+    function addNode() {
+      const input = document.getElementById('graph-node-input');
+      const log   = document.getElementById('graph-log');
+      const name  = input.value.trim();
+      if (!name) { log.textContent = 'Enter a node name!'; log.className = 'log error'; return; }
+      if (gNodes.has(name)) { log.textContent = `Node "${name}" already exists.`; log.className = 'log error'; return; }
+
+      const count  = gNodes.size;
+      const angle  = (count * 137.5 * Math.PI) / 180;
+      const radius = 130 + count * 6;
+      gNodes.set(name, { x: 400 + radius * Math.cos(angle), y: 210 + radius * Math.sin(angle) });
+
+      log.textContent = `Added node "${name}". Total: ${gNodes.size}`;
+      log.className = 'log success';
+      input.value = '';
+      renderGraph([]);
+    }
+
+    function addEdge() {
+      const from = document.getElementById('graph-edge-from').value.trim();
+      const to   = document.getElementById('graph-edge-to').value.trim();
+      const log  = document.getElementById('graph-log');
+      if (!from || !to) { log.textContent = 'Enter both From and To!'; log.className = 'log error'; return; }
+      if (!gNodes.has(from)) { log.textContent = `Node "${from}" not found.`; log.className = 'log error'; return; }
+      if (!gNodes.has(to))   { log.textContent = `Node "${to}" not found.`;   log.className = 'log error'; return; }
+      if (gEdges.some(e => e.from === from && e.to === to)) { log.textContent = 'Edge already exists.'; log.className = 'log error'; return; }
+
+      gEdges.push({ from, to });
+      log.textContent = `Added edge "${from} → ${to}".`;
+      log.className = 'log success';
+      document.getElementById('graph-edge-from').value = '';
+      document.getElementById('graph-edge-to').value   = '';
+      renderGraph([]);
+    }
+
+    function graphClear() {
+      gNodes.clear();
+      gEdges.length = 0;
+      if (animTimer) clearInterval(animTimer);
+      document.getElementById('graph-log').textContent = 'Graph cleared.';
+      document.getElementById('graph-log').className   = 'log';
+      renderGraph([]);
+    }
+
+    function renderGraph(highlight) {
+      const canvas = document.getElementById('graph-canvas');
+      const ctx    = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (gNodes.size === 0) {
+        ctx.fillStyle    = '#475569';
+        ctx.font         = '15px Segoe UI';
+        ctx.textAlign    = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Add nodes to begin building your graph.', canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      gEdges.forEach(({ from, to }) => {
+        const a = gNodes.get(from), b = gNodes.get(to);
+        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        const ex = b.x - 22 * Math.cos(angle);
+        const ey = b.y - 22 * Math.sin(angle);
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(ex, ey);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth   = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - 10 * Math.cos(angle - Math.PI/6), ey - 10 * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(ex - 10 * Math.cos(angle + Math.PI/6), ey - 10 * Math.sin(angle + Math.PI/6));
+        ctx.closePath();
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+      });
+
+      gNodes.forEach((pos, name) => {
+        const hi  = highlight.includes(name);
+        const idx = highlight.indexOf(name);
+
+        if (hi) {
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 28, 0, Math.PI * 2);
+          ctx.fillStyle = '#a78bfa33';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+        ctx.fillStyle   = hi ? '#a78bfa' : '#312e81';
+        ctx.fill();
+        ctx.strokeStyle = hi ? '#ddd6fe' : '#6d28d9';
+        ctx.lineWidth   = 2;
+        ctx.stroke();
+
+        ctx.fillStyle    = hi ? '#0f1117' : '#ddd6fe';
+        ctx.font         = 'bold 13px Segoe UI';
+        ctx.textAlign    = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, pos.x, pos.y);
+
+        if (hi) {
+          ctx.beginPath();
+          ctx.arc(pos.x + 16, pos.y - 16, 10, 0, Math.PI * 2);
+          ctx.fillStyle = '#06b6d4';
+          ctx.fill();
+          ctx.fillStyle    = '#0f1117';
+          ctx.font         = 'bold 10px Segoe UI';
+          ctx.textAlign    = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(idx + 1, pos.x + 16, pos.y - 16);
+        }
+      });
+    }
+
+    function bfs(start) {
+      const visited = new Set(), queue = [start], order = [];
+      visited.add(start);
+      while (queue.length) {
+        const cur = queue.shift();
+        order.push(cur);
+        gEdges.filter(e => e.from === cur).forEach(e => {
+          if (!visited.has(e.to)) { visited.add(e.to); queue.push(e.to); }
+        });
+      }
+      return order;
+    }
+
+    function dfs(start) {
+      const visited = new Set(), order = [];
+      const traverse = n => {
+        visited.add(n); order.push(n);
+        gEdges.filter(e => e.from === n).forEach(e => { if (!visited.has(e.to)) traverse(e.to); });
+      };
+      traverse(start);
+      return order;
+    }
+
+    function animateTraversal(order) {
+      if (animTimer) clearInterval(animTimer);
+      let step = 0, visited = [];
+      animTimer = setInterval(() => {
+        if (step >= order.length) { clearInterval(animTimer); return; }
+        visited.push(order[step++]);
+        renderGraph(visited);
+      }, 600);
+    }
+
+    function animateBFS() {
+      const log = document.getElementById('graph-log');
+      if (gNodes.size === 0) { log.textContent = 'Add nodes first!'; log.className = 'log error'; return; }
+      const start = gNodes.keys().next().value;
+      const order = bfs(start);
+      log.textContent = `BFS from "${start}": ${order.join(' → ')}`;
+      log.className = 'log success';
+      animateTraversal(order);
+    }
+
+    function animateDFS() {
+      const log = document.getElementById('graph-log');
+      if (gNodes.size === 0) { log.textContent = 'Add nodes first!'; log.className = 'log error'; return; }
+      const start = gNodes.keys().next().value;
+      const order = dfs(start);
+      log.textContent = `DFS from "${start}": ${order.join(' → ')}`;
+      log.className = 'log success';
+      animateTraversal(order);
+    }
+
+  </script>
+</body>
+</html>
